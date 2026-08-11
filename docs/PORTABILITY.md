@@ -19,6 +19,18 @@
 
 安装脚本会在新机器上重建这些内容。
 
+## 为什么不能在每次升级时重签原生 App
+
+源码安装使用 ad-hoc 签名。macOS TCC 会把辅助功能授权绑定到该二进制的 CDHash；如果重复编译和签名，即使系统设置仍显示原条目为开启，运行中的 `AXIsProcessTrusted()` 也可能返回未授权。
+
+因此普通的 Python、网页和配置升级只运行 `./install.sh` 或 `./service.sh restart`，脚本会保留已有的有效原生 App。只有 `native/ServiceLauncher.swift` 本身必须升级时，才显式运行：
+
+```bash
+./service.sh rebuild-native
+```
+
+该命令会改变权限身份，并明确提示重新完成一次麦克风和辅助功能授权。
+
 ## 换另一只普通 DualSense
 
 直接换线连接即可。设备发现依据 Sony VID、标准 DualSense PID 和 USB bus，不依赖旧手柄的序列号或设备路径。

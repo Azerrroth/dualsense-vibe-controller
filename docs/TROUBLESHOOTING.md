@@ -42,6 +42,18 @@
 
 没有此权限时页面仍能显示按键，但不会向其他应用发送快捷键、鼠标或滚动事件。
 
+### 开关显示开启，但 doctor 仍然提示未授权
+
+这通常表示旧版本曾重新编译并 ad-hoc 重签原生 App，系统设置保留的是旧 CDHash 对应的陈旧条目。先确认仓库中只有一份 App，然后只重置辅助功能记录：
+
+```bash
+tccutil reset Accessibility com.haozheli.dualsense-vibe-controller
+./service.sh restart
+./service.sh permissions
+```
+
+重新开启系统设置中新出现的条目，再运行 `./doctor.sh`。麦克风如果已经显示 `authorized` 且录音正常，不要连带重置。
+
 ## 服务启动失败或端口被占用
 
 ```bash
