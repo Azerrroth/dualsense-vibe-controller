@@ -3,8 +3,8 @@
 先运行：
 
 ```bash
-./doctor.sh
-./service.sh status
+./ds5 doctor
+./ds5 status
 ```
 
 不要在没有诊断结果的情况下反复重装或改 HID 字节偏移。
@@ -22,12 +22,12 @@
 
 - HID 和音频都没有：优先怀疑线缆或接口。
 - HID 有、音频没有：重插 USB、换接口，并检查设备型号。
-- 系统声音中有、doctor 没有：运行 `brew reinstall ffmpeg`，再执行 `./service.sh restart`。
+- 系统声音中有、doctor 没有：运行 `brew reinstall ffmpeg`，再执行 `./ds5 restart`。
 
 ## `Microphone permission` 失败
 
 ```bash
-./service.sh permissions
+./ds5 permissions
 ```
 
 在“隐私与安全性 → 麦克风”中允许 **DualSense Vibe Controller**。如果之前明确拒绝过，macOS 可能不再弹窗，只能从系统设置修改。
@@ -37,7 +37,7 @@
 在“隐私与安全性 → 辅助功能”中允许 **DualSense Vibe Controller**，然后：
 
 ```bash
-./service.sh restart
+./ds5 restart
 ```
 
 没有此权限时页面仍能显示按键，但不会向其他应用发送快捷键、鼠标或滚动事件。
@@ -48,18 +48,18 @@
 
 ```bash
 tccutil reset Accessibility com.haozheli.dualsense-vibe-controller
-./service.sh restart
-./service.sh permissions
+./ds5 restart
+./ds5 permissions
 ```
 
-重新开启系统设置中新出现的条目，再运行 `./doctor.sh`。麦克风如果已经显示 `authorized` 且录音正常，不要连带重置。
+重新开启系统设置中新出现的条目，再运行 `./ds5 doctor`。麦克风如果已经显示 `authorized` 且录音正常，不要连带重置。
 
 ## 服务启动失败或端口被占用
 
 ```bash
-./service.sh stop
+./ds5 stop
 lsof -nP -iTCP:8765 -sTCP:LISTEN
-./service.sh start
+./ds5 start
 ```
 
 如果占用者不是本仓库的 LaunchAgent，请在对应程序中正常停止它，不要直接删除未知进程文件。

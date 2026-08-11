@@ -16,7 +16,7 @@ guard let projectRoot = CommandLine.arguments.dropFirst().first else {
 let projectURL = URL(fileURLWithPath: projectRoot, isDirectory: true)
 let pythonURL = projectURL.appendingPathComponent(".venv/bin/python3")
 guard FileManager.default.isExecutableFile(atPath: pythonURL.path) else {
-    log("Python runtime is missing; run ./install.sh in \(projectRoot)")
+    log("Python runtime is missing; run ./ds5 install in \(projectRoot)")
     exit(2)
 }
 

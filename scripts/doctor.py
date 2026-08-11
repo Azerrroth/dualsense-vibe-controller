@@ -65,7 +65,7 @@ class Doctor:
 
     def config(self) -> dict[str, Any] | None:
         if not CONFIG_PATH.is_file():
-            self.add("FAIL", "config", "config.yaml missing; run ./install.sh")
+            self.add("FAIL", "config", "config.yaml missing; run ./ds5 install")
             return None
         try:
             data = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
@@ -146,7 +146,7 @@ class Doctor:
             with urllib.request.urlopen(STATE_URL, timeout=2) as response:
                 state = json.load(response)
         except (OSError, urllib.error.URLError, json.JSONDecodeError):
-            self.add("WARN", "service", "not running; start with ./service.sh start")
+            self.add("WARN", "service", "not running; start with ./ds5 start")
             return
         controller = state.get("controller", {})
         audio = state.get("audio", {})

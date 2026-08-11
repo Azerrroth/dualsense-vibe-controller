@@ -2,29 +2,30 @@
 set -euo pipefail
 
 SCRIPT_DIR="${0:A:h}"
+PROJECT_ROOT="${SCRIPT_DIR:h}"
 LABEL="com.haozheli.dualsense-vibe-controller"
 DOMAIN="gui/$(id -u)"
 SERVICE_ID="$DOMAIN/$LABEL"
 TARGET_PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-GENERATED_PLIST="$SCRIPT_DIR/.runtime/$LABEL.plist"
+GENERATED_PLIST="$PROJECT_ROOT/.runtime/$LABEL.plist"
 URL="http://127.0.0.1:8765/"
 STDOUT_LOG="$HOME/Library/Logs/DualSenseVibeController.stdout.log"
 STDERR_LOG="$HOME/Library/Logs/DualSenseVibeController.stderr.log"
-SERVICE_APP="$SCRIPT_DIR/.runtime/DualSense Vibe Controller.app"
+SERVICE_APP="$PROJECT_ROOT/.runtime/DualSense Vibe Controller.app"
 LAUNCHER_BIN="$SERVICE_APP/Contents/MacOS/DualSenseVibeController"
-NATIVE_SOURCE="$SCRIPT_DIR/native/ServiceLauncher.swift"
-NATIVE_INFO="$SCRIPT_DIR/native/Info.plist"
-NATIVE_STATUS="$SCRIPT_DIR/.runtime/native-permissions.json"
-PYTHON_BIN="$SCRIPT_DIR/.venv/bin/python3"
+NATIVE_SOURCE="$PROJECT_ROOT/native/ServiceLauncher.swift"
+NATIVE_INFO="$PROJECT_ROOT/native/Info.plist"
+NATIVE_STATUS="$PROJECT_ROOT/.runtime/native-permissions.json"
+PYTHON_BIN="$PROJECT_ROOT/.venv/bin/python3"
 PATH_VALUE="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 usage() {
-  print "Usage: ./service.sh {build|rebuild-native|start|stop|restart|status|open|permissions|doctor|logs|uninstall}"
+  print "Internal command. Use: ./ds5 {start|stop|restart|status|open|permissions|logs|uninstall}"
 }
 
 require_runtime() {
   if [[ ! -x "$PYTHON_BIN" ]]; then
-    print -u2 "尚未安装独立运行环境。请先运行：./install.sh"
+    print -u2 "尚未安装独立运行环境。请先运行：./ds5 install"
     return 1
   fi
 }
@@ -45,7 +46,7 @@ has_accessibility() {
 
 show_permission_hint() {
   print "辅助功能：未授权（手柄按键暂时不能发送快捷键）"
-  print "请在系统设置中开启 DualSense Vibe Controller，或运行 ./service.sh permissions。"
+  print "请在系统设置中开启 DualSense Vibe Controller，或运行 ./ds5 permissions。"
 }
 
 build_launcher() {
@@ -72,12 +73,12 @@ build_launcher() {
 
 render_plist() {
   require_runtime
-  mkdir -p "$SCRIPT_DIR/.runtime" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
-  "$PYTHON_BIN" "$SCRIPT_DIR/scripts/render_launchd.py" \
+  mkdir -p "$PROJECT_ROOT/.runtime" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
+  "$PYTHON_BIN" "$PROJECT_ROOT/scripts/render_launchd.py" \
     --output "$GENERATED_PLIST" \
     --label "$LABEL" \
     --executable "$LAUNCHER_BIN" \
-    --project-root "$SCRIPT_DIR" \
+    --project-root "$PROJECT_ROOT" \
     --path "$PATH_VALUE" \
     --stdout-log "$STDOUT_LOG" \
     --stderr-log "$STDERR_LOG"
@@ -209,7 +210,7 @@ case "${1:-}" in
     build_launcher 1
     render_plist
     print "原生权限宿主已重新构建。其 CDHash 已改变，需要重新授权麦克风和辅助功能。"
-    print "继续运行：./service.sh start && ./service.sh permissions"
+    print "继续运行：./ds5 start && ./ds5 permissions"
     ;;
   start)
     start_service
@@ -238,10 +239,10 @@ case "${1:-}" in
     print "如果列表中还没有它，点击 + 并添加已在 Finder 中定位的 App："
     print "$SERVICE_APP"
     print "麦克风权限会在原生启动器首次运行时自动弹窗请求。"
-    print "授权后运行：./service.sh restart"
+    print "授权后运行：./ds5 restart"
     ;;
   doctor)
-    "$SCRIPT_DIR/doctor.sh"
+    "$PROJECT_ROOT/scripts/doctor.sh"
     ;;
   logs)
     print "stdout: $STDOUT_LOG"

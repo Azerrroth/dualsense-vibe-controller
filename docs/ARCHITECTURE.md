@@ -29,8 +29,9 @@ flowchart LR
 | `vibe_controller/keyboard.py` | CoreGraphics 键盘事件 | 输入法内部逻辑 |
 | `vibe_controller/mouse.py` | 单指指针、点击、双指连续滚动 | 注册成系统原生触控板 |
 | `native/ServiceLauncher.swift` | TCC 权限身份、启动 Python 子进程 | 业务映射 |
-| `service.sh` | 构建、LaunchAgent 生命周期和日志 | 自动批准隐私权限 |
-| `doctor.sh` | 环境、HID、音频、权限和服务验收 | 修改用户配置 |
+| `ds5` | 唯一公开入口，统一安装、LaunchAgent 生命周期、权限、日志与诊断 | 绕过 macOS 隐私权限 |
+| `scripts/service.sh` | `ds5` 调用的内部生命周期实现 | 面向最终用户的独立入口 |
+| `scripts/doctor.py` | 环境、HID、音频、权限和服务验收 | 修改用户配置 |
 
 ## 端口与数据
 

@@ -5,19 +5,19 @@
 ## 安装
 
 - [ ] 从干净克隆开始，不复制 `.venv/`、`.runtime/` 或 `config.yaml`。
-- [ ] `./install.sh` 无需编辑脚本即可完成。
+- [ ] `./ds5 install` 无需编辑脚本即可完成。
 - [ ] 生成的 LaunchAgent 不含原开发机用户名或路径。
 - [ ] 登录或服务重启后页面在 10 秒内可用。
 
 ## 权限
 
 - [ ] 首次启动出现麦克风授权请求。
-- [ ] `./service.sh permissions` 能打开正确设置页并定位 App。
-- [ ] 完成人工授权后 `./doctor.sh` 不再报告权限失败。
+- [ ] `./ds5 permissions` 能打开正确设置页并定位 App。
+- [ ] 完成人工授权后 `./ds5 doctor` 不再报告权限失败。
 
 ## 硬件
 
-- [ ] `doctor.sh` 识别另一只普通 DualSense USB HID。
+- [ ] `./ds5 doctor` 识别另一只普通 DualSense USB HID。
 - [ ] AVFoundation 识别 `DualSense Wireless Controller` 输入。
 - [ ] L2 按下解除静音，松开恢复静音，橙灯状态一致。
 - [ ] 录制并人工回放 5 秒语音，不是纯电流、静音或严重失真。
@@ -32,6 +32,6 @@
 ## 回归证据
 
 - [ ] `./scripts/check.sh` 全部通过。
-- [ ] `./doctor.sh --json` 输出已保存到发布记录。
+- [ ] `./ds5 doctor --json` 输出已保存到发布记录。
 - [ ] 记录 Mac 型号、macOS 版本、手柄型号/固件和测试日期。
 - [ ] 已知失败和未验证硬件已写入 `docs/COMPATIBILITY.md`。

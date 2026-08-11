@@ -1,0 +1,66 @@
+#!/bin/zsh
+set -euo pipefail
+
+PROJECT_ROOT="${0:A:h}"
+COMMAND="${1:-help}"
+if (( $# )); then
+  shift
+fi
+
+usage() {
+  cat <<'EOF'
+DS5 Vibe Controller — unified macOS lifecycle command
+
+Usage:
+  ./ds5 install [--no-start]  Prepare dependencies, build once, test and start
+  ./ds5 start                 Start the per-user LaunchAgent
+  ./ds5 stop                  Stop and disable the LaunchAgent
+  ./ds5 restart               Restart without changing the native app identity
+  ./ds5 status                Show service and permission status
+  ./ds5 open                  Start and open the local dashboard
+  ./ds5 permissions           Open the macOS permission pages
+  ./ds5 doctor [--json]       Diagnose toolchain, USB HID, audio and permissions
+  ./ds5 test                  Run the local regression suite
+  ./ds5 logs                  Follow service logs
+  ./ds5 uninstall             Remove the LaunchAgent; keep config and data
+  ./ds5 version               Print the repository version
+
+Maintainer-only:
+  ./ds5 dev [args]            Run the service in the foreground
+  ./ds5 build                 Prepare missing native runtime files
+  ./ds5 rebuild-native        Re-sign native host; permissions must be granted again
+EOF
+}
+
+case "$COMMAND" in
+  install)
+    exec "$PROJECT_ROOT/scripts/install.sh" "$@"
+    ;;
+  start|stop|restart|status|open|permissions|logs|uninstall|build|rebuild-native)
+    exec "$PROJECT_ROOT/scripts/service.sh" "$COMMAND" "$@"
+    ;;
+  doctor)
+    exec "$PROJECT_ROOT/scripts/doctor.sh" "$@"
+    ;;
+  test)
+    exec "$PROJECT_ROOT/scripts/check.sh" "$@"
+    ;;
+  dev)
+    exec "$PROJECT_ROOT/scripts/run.sh" "$@"
+    ;;
+  version)
+    if [[ -x "$PROJECT_ROOT/.venv/bin/python3" ]]; then
+      cd "$PROJECT_ROOT"
+      exec "$PROJECT_ROOT/.venv/bin/python3" -c 'from vibe_controller import __version__; print(__version__)'
+    fi
+    awk -F'"' '/^__version__/ {print $2; exit}' "$PROJECT_ROOT/vibe_controller/__init__.py"
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    print -u2 "Unknown command: $COMMAND"
+    usage >&2
+    exit 2
+    ;;
+esac

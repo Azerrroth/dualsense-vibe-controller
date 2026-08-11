@@ -5,9 +5,9 @@
 在新 Mac 上克隆或复制仓库后，运行：
 
 ```bash
-./install.sh
-./service.sh permissions
-./doctor.sh
+./ds5 install
+./ds5 permissions
+./ds5 doctor
 ```
 
 不要复制以下生成物：
@@ -23,10 +23,10 @@
 
 源码安装使用 ad-hoc 签名。macOS TCC 会把辅助功能授权绑定到该二进制的 CDHash；如果重复编译和签名，即使系统设置仍显示原条目为开启，运行中的 `AXIsProcessTrusted()` 也可能返回未授权。
 
-因此普通的 Python、网页和配置升级只运行 `./install.sh` 或 `./service.sh restart`，脚本会保留已有的有效原生 App。只有 `native/ServiceLauncher.swift` 本身必须升级时，才显式运行：
+因此普通的 Python、网页和配置升级只运行 `./ds5 install` 或 `./ds5 restart`，脚本会保留已有的有效原生 App。只有 `native/ServiceLauncher.swift` 本身必须升级时，才显式运行：
 
 ```bash
-./service.sh rebuild-native
+./ds5 rebuild-native
 ```
 
 该命令会改变权限身份，并明确提示重新完成一次麦克风和辅助功能授权。
@@ -35,14 +35,14 @@
 
 直接换线连接即可。设备发现依据 Sony VID、标准 DualSense PID 和 USB bus，不依赖旧手柄的序列号或设备路径。
 
-如果新手柄只有充电、`doctor.sh` 同时看不到 HID 和音频，优先更换数据线。如果能看到 HID 但看不到 USB Audio，检查手柄型号、USB Hub 和 macOS 声音输入列表。
+如果新手柄只有充电、`./ds5 doctor` 同时看不到 HID 和音频，优先更换数据线。如果能看到 HID 但看不到 USB Audio，检查手柄型号、USB Hub 和 macOS 声音输入列表。
 
 ## 移动仓库目录
 
 LaunchAgent 含有安装时的绝对路径。移动仓库后在新位置运行：
 
 ```bash
-./service.sh restart
+./ds5 restart
 ```
 
 脚本会重新生成 plist 并重新加载服务。不要手工编辑 `~/Library/LaunchAgents` 中的文件。
