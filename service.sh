@@ -19,7 +19,7 @@ PYTHON_BIN="$SCRIPT_DIR/.venv/bin/python3"
 PATH_VALUE="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 usage() {
-  print "Usage: ./service.sh {build|start|stop|restart|status|open|permissions|doctor|logs|uninstall}"
+  print "Usage: ./service.sh {build|rebuild-native|start|stop|restart|status|open|permissions|doctor|logs|uninstall}"
 }
 
 require_runtime() {
@@ -49,9 +49,15 @@ show_permission_hint() {
 }
 
 build_launcher() {
+  local force_rebuild="${1:-0}"
   require_runtime
   local info_target="$SERVICE_APP/Contents/Info.plist"
-  if [[ -x "$LAUNCHER_BIN" && "$LAUNCHER_BIN" -nt "$NATIVE_SOURCE" && "$info_target" -nt "$NATIVE_INFO" ]]; then
+  # TCC binds an ad-hoc signed app to its CDHash. Re-signing an existing app
+  # silently invalidates Accessibility even though System Settings may leave
+  # the old toggle enabled. Preserve the installed native host across normal
+  # Python/UI updates; rebuilding is an explicit, exceptional operation.
+  if [[ "$force_rebuild" != "1" && -x "$LAUNCHER_BIN" && -f "$info_target" ]] \
+    && codesign --verify --deep --strict "$SERVICE_APP" >/dev/null 2>&1; then
     return 0
   fi
   print "正在构建原生权限启动器…"
@@ -196,7 +202,14 @@ case "${1:-}" in
   build)
     build_launcher
     render_plist
-    print "本机运行组件构建完成。"
+    print "本机运行组件已就绪；现有原生签名身份未改变。"
+    ;;
+  rebuild-native)
+    stop_service || true
+    build_launcher 1
+    render_plist
+    print "原生权限宿主已重新构建。其 CDHash 已改变，需要重新授权麦克风和辅助功能。"
+    print "继续运行：./service.sh start && ./service.sh permissions"
     ;;
   start)
     start_service
