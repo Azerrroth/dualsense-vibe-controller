@@ -13,6 +13,7 @@ fi
 cd "$PROJECT_ROOT"
 "$PYTHON_BIN" -m unittest discover -s tests -v
 "$PYTHON_BIN" -m compileall -q vibe_controller scripts
+"$PYTHON_BIN" scripts/check_docs.py
 if command -v node >/dev/null 2>&1; then
   node --check static/app.js
 else

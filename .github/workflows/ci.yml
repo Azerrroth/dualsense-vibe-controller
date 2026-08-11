@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: macOS / Python ${{ matrix.python-version }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12", "3.13"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+
+      - name: Create repository runtime
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check -r requirements-lock.txt
+
+      - name: Run the unified test entrypoint
+        run: ./ds5 test
+
+      - name: Check documentation links
+        run: .venv/bin/python scripts/check_docs.py
+
+      - name: Type-check the native permission host
+        run: |
+          xcrun swiftc -typecheck native/ServiceLauncher.swift \
+            -framework AppKit \
+            -framework ApplicationServices \
+            -framework AVFoundation
+
+      - name: Validate shell and plist files
+        run: |
+          zsh -n ds5 scripts/*.sh
+          plutil -lint native/Info.plist
+
+      - name: Reject whitespace errors
+        run: git diff --check
