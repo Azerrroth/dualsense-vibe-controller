@@ -2,6 +2,8 @@
 
 把 Sony PlayStation 5 DualSense 变成面向 Vibe Coding 的掌上语音、快捷键和触摸控制器。
 
+> 社区开源项目，与 Sony Interactive Entertainment 无隶属或背书关系。
+
 ![DualSense Control Lab](docs/screenshots/control-lab.png)
 
 ## 能做什么
@@ -85,6 +87,14 @@ cd dualsense-vibe-controller
 - [故障排查](docs/TROUBLESHOOTING.md)
 - [开源和上游参考](docs/OPEN_SOURCE_REFERENCES.md)
 - [另一台 Mac 的发布验收清单](docs/RELEASE_CHECKLIST.md)
+- [开发与维护](docs/DEVELOPMENT.md)
+
+## 参与和支持
+
+- 功能贡献与提交约定：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 使用问题与脱敏诊断：[SUPPORT.md](SUPPORT.md)
+- 私密安全报告与边界：[SECURITY.md](SECURITY.md)
+- 社区行为准则：[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## 开发验证
 
@@ -95,3 +105,7 @@ cd dualsense-vibe-controller
 ```
 
 本项目只在本机读取 HID、USB Audio 和本地配置。控制页面绑定 `127.0.0.1`，录音与动作统计保存在本地 `data/`，不会主动上传。
+
+## License
+
+[MIT](LICENSE) © 2026 Haozhe Li and contributors.
