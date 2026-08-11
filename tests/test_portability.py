@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import plistlib
 import subprocess
 import sys
@@ -14,6 +15,23 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class PortabilityTests(unittest.TestCase):
+    def test_ds5_is_the_only_executable_at_repository_root(self) -> None:
+        executables = sorted(
+            path.name
+            for path in PROJECT_ROOT.iterdir()
+            if path.is_file() and os.access(path, os.X_OK)
+        )
+        self.assertEqual(executables, ["ds5"])
+
+    def test_ds5_help_is_available_without_installation(self) -> None:
+        result = subprocess.run(
+            [str(PROJECT_ROOT / "ds5"), "--help"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("unified macOS lifecycle command", result.stdout)
+
     def test_example_config_is_safe_for_first_launch(self) -> None:
         config = yaml.safe_load((PROJECT_ROOT / "config.example.yaml").read_text(encoding="utf-8"))
         self.assertFalse(config["controller"]["control_enabled"])

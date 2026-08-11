@@ -19,7 +19,7 @@
 
 ```bash
 cd /path/to/dualsense-vibe-controller
-./install.sh
+./ds5 install
 ```
 
 安装脚本会：
@@ -34,7 +34,7 @@ cd /path/to/dualsense-vibe-controller
 ## Step 3：首次授权
 
 ```bash
-./service.sh permissions
+./ds5 permissions
 ```
 
 1. 接受 macOS 的麦克风权限弹窗。
@@ -42,8 +42,8 @@ cd /path/to/dualsense-vibe-controller
 3. 回到终端运行：
 
 ```bash
-./service.sh restart
-./doctor.sh
+./ds5 restart
+./ds5 doctor
 ```
 
 macOS 不允许脚本替用户勾选辅助功能权限，因此这一步必须由本机用户完成一次。
@@ -58,14 +58,14 @@ macOS 不允许脚本替用户勾选辅助功能权限，因此这一步必须�
 4. 在“观察模式”检查方向键和面部按键，再开启“控制输出”。
 5. 单指移动触摸板；两指同步上下滑动，页面应连续滚动。
 
-`./doctor.sh` 中不应出现 `FAIL`。若出现，按 [故障排查](TROUBLESHOOTING.md) 的同名检查项处理。
+`./ds5 doctor` 中不应出现 `FAIL`。若出现，按 [故障排查](TROUBLESHOOTING.md) 的同名检查项处理。
 
 ## 日常启动
 
 安装完成后服务由 launchd 管理，登录后自动启动。需要手动控制时：
 
 ```bash
-./service.sh start
-./service.sh stop
-./service.sh status
+./ds5 start
+./ds5 stop
+./ds5 status
 ```

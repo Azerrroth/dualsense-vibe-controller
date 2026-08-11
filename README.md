@@ -21,19 +21,19 @@
 
 ```bash
 cd dualsense-vibe-controller
-./install.sh
-./service.sh permissions
+./ds5 install
+./ds5 permissions
 ```
 
 在系统设置的“隐私与安全性 → 辅助功能”中开启 **DualSense Vibe Controller**，接受首次出现的麦克风授权，然后运行：
 
 ```bash
-./service.sh restart
-./doctor.sh
-./service.sh open
+./ds5 restart
+./ds5 doctor
+./ds5 open
 ```
 
-`doctor.sh` 应报告 DualSense USB HID、DualSense USB audio、Microphone permission 和服务状态通过。完整图文步骤见 [快速开始](docs/QUICKSTART.md)。
+`./ds5 doctor` 应报告 DualSense USB HID、DualSense USB audio、Microphone permission 和服务状态通过。完整图文步骤见 [快速开始](docs/QUICKSTART.md)。
 
 ## 默认单手布局
 
@@ -53,18 +53,18 @@ cd dualsense-vibe-controller
 ## 日常命令
 
 ```bash
-./service.sh start        # 启动并登录后自启
-./service.sh stop         # 停止并禁用自启
-./service.sh restart      # 重启
-./service.sh status       # 查看服务和权限状态
-./service.sh open         # 启动并打开控制页面
-./service.sh permissions  # 打开辅助功能授权入口
-./service.sh doctor       # 完整环境与硬件自检
-./service.sh logs         # 跟随服务日志
-./service.sh uninstall    # 移除 LaunchAgent，保留仓库和配置
+./ds5 start        # 启动并登录后自启
+./ds5 stop         # 停止并禁用自启
+./ds5 restart      # 重启
+./ds5 status       # 查看服务和权限状态
+./ds5 open         # 启动并打开控制页面
+./ds5 permissions  # 打开辅助功能授权入口
+./ds5 doctor       # 完整环境与硬件自检
+./ds5 logs         # 跟随服务日志
+./ds5 uninstall    # 移除 LaunchAgent，保留仓库和配置
 ```
 
-Finder 用户也可以双击仓库根目录中的“启动 / 停止 / 重启 / 授权 DualSense.command”。
+`./ds5` 是唯一受支持的生命周期入口；不要直接运行 `scripts/` 中的内部实现。这样能保证始终复用同一个 LaunchAgent、App 路径和 TCC 权限身份。
 
 ## 可迁移性
 
@@ -89,9 +89,9 @@ Finder 用户也可以双击仓库根目录中的“启动 / 停止 / 重启 / �
 ## 开发验证
 
 ```bash
-./install.sh --no-start
+./ds5 install --no-start
 ./scripts/check.sh
-./run.sh
+./ds5 dev
 ```
 
 本项目只在本机读取 HID、USB Audio 和本地配置。控制页面绑定 `127.0.0.1`，录音与动作统计保存在本地 `data/`，不会主动上传。

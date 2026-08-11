@@ -2,10 +2,11 @@
 set -euo pipefail
 
 SCRIPT_DIR="${0:A:h}"
+PROJECT_ROOT="${SCRIPT_DIR:h}"
 START_SERVICE=1
 
 usage() {
-  print "Usage: ./install.sh [--no-start]"
+  print "Usage: ./ds5 install [--no-start]"
 }
 
 for argument in "$@"; do
@@ -68,7 +69,7 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
   fi
 fi
 
-cd "$SCRIPT_DIR"
+cd "$PROJECT_ROOT"
 if [[ ! -x .venv/bin/python3 ]]; then
   print "正在创建独立 Python 环境…"
   "$PYTHON_SOURCE" -m venv .venv
@@ -83,14 +84,14 @@ if [[ ! -f config.yaml ]]; then
   print "已创建本机配置：config.yaml"
 fi
 
-./service.sh build
+./scripts/service.sh build
 ./scripts/check.sh
 
 if (( START_SERVICE )); then
-  ./service.sh start
+  ./scripts/service.sh start
   print ""
   print "安装完成： http://127.0.0.1:8765/"
-  print "首次使用请运行 ./service.sh permissions，并在系统设置中批准辅助功能。"
+  print "首次使用请运行 ./ds5 permissions，并在系统设置中批准辅助功能。"
 else
   print "安装和自检完成；服务未启动。"
 fi
