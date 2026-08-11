@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>DualSense // Vibe Control Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff5a36' d='M8 8h48v12H8zm0 18h35v12H8zm0 18h22v12H8z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="topbar reveal">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <p class="eyebrow">VIBE HARDWARE / VALIDATION RIG</p>
+            <h1>DualSense <i>Control Lab</i></h1>
+          </div>
+        </div>
+        <div class="status-rack" aria-label="系统状态">
+          <span class="status-chip" id="usb-status"><b></b>USB WAIT</span>
+          <span class="status-chip" id="mic-status"><b></b>MIC WAIT</span>
+          <span class="status-chip" id="mute-status"><b></b>MUTE WAIT</span>
+          <span class="status-chip" id="access-status"><b></b>OUTPUT LOCKED</span>
+          <span class="status-chip" id="codex-status"><b></b>CODEX WAIT</span>
+        </div>
+      </header>
+
+      <section class="hero-grid reveal delay-1">
+        <article class="controller-stage dark-panel">
+          <div class="panel-heading overline-row">
+            <div>
+              <p class="eyebrow">LIVE HID TELEMETRY</p>
+              <h2>掌上控制器</h2>
+            </div>
+            <div class="live-counter"><span id="report-rate">0</span><small>REPORTS / S</small></div>
+          </div>
+
+          <div class="controller-wrap" id="controller-wrap">
+            <svg class="controller-svg" viewBox="0 0 920 510" role="img" aria-label="DualSense 实时按键图">
+              <defs>
+                <linearGradient id="bodyGradient" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stop-color="#f0eee7" />
+                  <stop offset="0.55" stop-color="#d8d5ce" />
+                  <stop offset="1" stop-color="#aaa9a5" />
+                </linearGradient>
+                <filter id="controllerShadow" x="-30%" y="-30%" width="160%" height="180%">
+                  <feDropShadow dx="0" dy="22" stdDeviation="18" flood-color="#000" flood-opacity=".55" />
+                </filter>
+              </defs>
+
+              <path class="controller-body" filter="url(#controllerShadow)" d="M215 91 C134 103 103 168 82 252 L36 421 C25 463 47 489 79 485 C108 481 128 455 151 417 L229 305 C267 333 329 348 460 348 C591 348 653 333 691 305 L769 417 C792 455 812 481 841 485 C873 489 895 463 884 421 L838 252 C817 168 786 103 705 91 C629 80 586 119 541 132 C516 139 490 141 460 141 C430 141 404 139 379 132 C334 119 291 80 215 91 Z" />
+              <path class="controller-core" d="M318 126 C350 142 395 151 460 151 C525 151 570 142 602 126 L621 308 C579 333 528 343 460 343 C392 343 341 333 299 308 Z" />
+              <path class="touchpad" data-button="touchpad" d="M354 129 Q460 103 566 129 L547 226 Q460 244 373 226 Z" />
+              <circle class="touch-dot touch-dot-one" id="touch-dot-1" cx="460" cy="170" r="8" />
+              <circle class="touch-dot touch-dot-two" id="touch-dot-2" cx="460" cy="170" r="8" />
+              <circle class="ps-button" data-button="ps" cx="460" cy="276" r="17" />
+              <path class="ps-glyph" d="M453 286 V263 C453 257 458 253 464 255 C471 257 474 262 472 268 C470 273 465 275 459 274 M451 282 C445 282 441 285 440 289 M466 279 C476 278 481 281 481 285" />
+
+              <g class="dpad-group" data-dpad="neutral">
+                <path class="dpad-base" d="M204 168 H248 V210 H290 V254 H248 V296 H204 V254 H162 V210 H204 Z" />
+                <path class="dpad-arrow dpad-up" data-button="dpad_up" d="M226 180 l-10 16 h20z" />
+                <path class="dpad-arrow dpad-right" data-button="dpad_right" d="M278 232 l-16-10 v20z" />
+                <path class="dpad-arrow dpad-down" data-button="dpad_down" d="M226 284 l-10-16 h20z" />
+                <path class="dpad-arrow dpad-left" data-button="dpad_left" d="M174 232 l16-10 v20z" />
+              </g>
+
+              <g class="face-buttons">
+                <circle data-button="triangle" cx="699" cy="178" r="27" />
+                <path class="face-glyph triangle-glyph" d="M699 164 l13 24 h-26z" />
+                <circle data-button="circle" cx="750" cy="229" r="27" />
+                <circle class="face-glyph circle-glyph" cx="750" cy="229" r="12" />
+                <circle data-button="cross" cx="699" cy="280" r="27" />
+                <path class="face-glyph cross-glyph" d="M689 270 l20 20 M709 270 l-20 20" />
+                <circle data-button="square" cx="648" cy="229" r="27" />
+                <rect class="face-glyph square-glyph" x="637" y="218" width="22" height="22" />
+              </g>
+
+              <g class="stick" id="left-stick" transform="translate(316 300)">
+                <circle class="stick-well" r="43" />
+                <circle class="stick-cap" r="31" />
+                <circle class="stick-ring" r="22" />
+              </g>
+              <g class="stick" id="right-stick" transform="translate(604 300)">
+                <circle class="stick-well" r="43" />
+                <circle class="stick-cap" r="31" />
+                <circle class="stick-ring" r="22" />
+              </g>
+
+              <rect class="shoulder" data-button="l1" x="151" y="100" rx="18" width="112" height="38" />
+              <text class="shoulder-text" x="207" y="125">L1</text>
+              <rect class="shoulder" data-button="r1" x="657" y="100" rx="18" width="112" height="38" />
+              <text class="shoulder-text" x="713" y="125">R1</text>
+              <rect class="trigger" data-button="l2" x="170" y="65" rx="14" width="78" height="27" />
+              <text class="trigger-text" x="209" y="84">L2</text>
+              <rect class="trigger" data-button="r2" x="672" y="65" rx="14" width="78" height="27" />
+              <text class="trigger-text" x="711" y="84">R2</text>
+
+              <circle class="utility" data-button="create" cx="330" cy="218" r="13" />
+              <path class="utility-glyph" d="M322 218 h16 M330 210 v16" />
+              <circle class="utility" data-button="options" cx="590" cy="218" r="13" />
+              <path class="utility-glyph" d="M583 213 h14 M583 218 h14 M583 223 h14" />
+              <circle class="mic-button" data-button="mic" cx="460" cy="319" r="11" />
+            </svg>
+            <div class="controller-offline" id="controller-offline">
+              <span>01</span>
+              <strong>等待 USB 手柄</strong>
+              <small>DUALSENSE VID 054C / PID 0CE6</small>
+            </div>
+          </div>
+
+          <div class="touch-hud">
+            <div><small>CAPACITIVE TOUCH</small><strong id="touch-position">NO CONTACT</strong></div>
+            <span id="touch-gesture">MOUSE / 1F MOVE · 2F SCROLL</span>
+          </div>
+
+          <div class="mapping-strip" aria-label="当前主要映射">
+            <span><b>L2</b><i data-map-label="l2">PTT</i></span>
+            <span><b>↑</b><i data-map-label="dpad_up">UNDO</i></span>
+            <span><b>→</b><i data-map-label="dpad_right">SEND</i></span>
+            <span><b>↓</b><i data-map-label="dpad_down">NEWLINE</i></span>
+            <span><b>←</b><i data-map-label="dpad_left">DELETE</i></span>
+            <span><b>×</b><i data-map-label="cross">SEND</i></span>
+            <span><b>○</b><i data-map-label="circle">CANCEL</i></span>
+            <span><b>□</b><i data-map-label="square">TAB</i></span>
+            <span><b>R1</b><i data-map-label="r1">ACCEPT</i></span>
+            <span><b>L1</b><i data-map-label="l1">UNDO</i></span>
+            <span><b>TP</b><i>MOUSE</i></span>
+          </div>
+        </article>
+
+        <aside class="ptt-panel paper-panel">
+          <div class="panel-heading">
+            <p class="eyebrow">PRIMARY GESTURE</p>
+            <h2>Push to talk</h2>
+          </div>
+          <div class="pressure-dial" id="pressure-dial">
+            <div class="pressure-inner">
+              <small>L2 PRESSURE</small>
+              <strong id="l2-value">000</strong>
+              <span>/ 255</span>
+            </div>
+          </div>
+          <div class="ptt-state" id="ptt-state">
+            <span class="ptt-light"></span>
+            <div><small>STATE</small><strong>STANDBY</strong></div>
+          </div>
+          <div class="hardware-mic muted" id="hardware-mic">
+            <span class="hardware-mic-led" aria-hidden="true"></span>
+            <div>
+              <small>HARDWARE MIC</small>
+              <strong id="hardware-mic-label">MUTED</strong>
+              <em id="hardware-mic-detail">ORANGE LED ON</em>
+            </div>
+            <button id="mic-toggle" type="button">UNMUTE</button>
+          </div>
+          <div class="mic-policy" aria-label="麦克风策略">
+            <label><input id="mute-on-connect" type="checkbox" /><span></span><b>连接后静音</b></label>
+            <label><input id="l2-mic-ptt" type="checkbox" /><span></span><b>L2 按住解锁</b></label>
+          </div>
+          <label class="range-label" for="trigger-threshold">
+            <span>触发阈值 <b id="threshold-value">96</b></span>
+            <input id="trigger-threshold" type="range" min="1" max="254" value="96" />
+          </label>
+          <div class="mini-readouts">
+            <div><small>BATTERY</small><strong id="battery-value">—</strong></div>
+            <div><small>LINK</small><strong id="transport-value">—</strong></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="control-bar reveal delay-2">
+        <div>
+          <p class="eyebrow">OUTPUT ARMING</p>
+          <strong id="output-title">观察模式</strong>
+          <span id="output-copy">读取按键，但不向前台应用发送快捷键</span>
+        </div>
+        <label class="arm-switch">
+          <input id="control-enabled" type="checkbox" />
+          <span class="switch-track"><i></i></span>
+          <b>控制输出</b>
+        </label>
+        <button class="button ghost" id="request-access">授权辅助功能</button>
+        <button class="button primary" id="save-config">保存配置</button>
+      </section>
+
+      <section class="workspace-grid reveal delay-3">
+        <article class="mapping-panel paper-panel">
+          <div class="panel-heading split-heading">
+            <div>
+              <p class="eyebrow">BUTTON ROUTING</p>
+              <h2>按键映射</h2>
+            </div>
+            <span class="revision">CONFIG / 01</span>
+          </div>
+          <div class="mapping-table">
+            <div class="mapping-head"><span>输入</span><span>功能</span><span>快捷键</span><span>方式</span><span>测试</span></div>
+            <div id="mapping-rows"></div>
+          </div>
+          <section class="mouse-config" aria-label="触摸板鼠标设置">
+            <div class="mouse-config-heading">
+              <div><span class="mouse-icon">↗</span><div><small>TOUCHPAD POINTER</small><strong>鼠标模式</strong></div></div>
+              <select id="touchpad-mode" aria-label="触摸板模式">
+                <option value="mouse">启用鼠标</option>
+                <option value="off">关闭触摸</option>
+              </select>
+            </div>
+            <div class="mouse-sliders">
+              <label><span>光标速度 <b id="mouse-sensitivity-value">0.75</b></span><input id="mouse-sensitivity" type="range" min="0.1" max="2.5" step="0.05" /></label>
+              <label><span>移动加速度 <b id="mouse-acceleration-value">0.015</b></span><input id="mouse-acceleration" type="range" min="0" max="0.06" step="0.005" /></label>
+              <label><span>滚动速度 <b id="scroll-sensitivity-value">0.12</b></span><input id="scroll-sensitivity" type="range" min="0.02" max="0.5" step="0.01" /></label>
+            </div>
+            <div class="gesture-matrix" aria-label="触摸手势说明">
+              <div><span>1F</span><strong>POINTER</strong><small>移动 · 轻点 · 按压拖拽</small></div>
+              <div><span>2F</span><strong>CONTINUOUS SCROLL</strong><small>纵横滚动 · 惯性 · 轻点右键</small></div>
+            </div>
+            <div class="mouse-toggles">
+              <label><input id="tap-to-click" type="checkbox" /><span></span><b>轻触左键</b></label>
+              <label><input id="two-finger-scroll" type="checkbox" /><span></span><b>双指滚动</b></label>
+              <label><input id="two-finger-click" type="checkbox" /><span></span><b>双指右键</b></label>
+              <label><input id="scroll-axis-lock" type="checkbox" /><span></span><b>主轴锁定</b></label>
+              <label><input id="scroll-inertia" type="checkbox" /><span></span><b>滚动惯性</b></label>
+              <label><input id="natural-scroll" type="checkbox" /><span></span><b>自然滚动</b></label>
+            </div>
+            <p>双指滚动使用 macOS Continuous Scroll 阶段事件，支持纵向页面、横向区域与松手惯性。输出受上方“控制输出”总开关控制。</p>
+          </section>
+        </article>
+
+        <article class="audio-panel dark-panel">
+          <div class="panel-heading split-heading">
+            <div>
+              <p class="eyebrow">USB AUDIO BENCH</p>
+              <h2>麦克风测试</h2>
+            </div>
+            <span class="revision" id="audio-format">16K / MONO</span>
+          </div>
+          <div class="audio-device-row">
+            <div><small>INPUT DEVICE</small><strong id="audio-device">SCANNING…</strong></div>
+            <button class="icon-button" id="refresh-audio" title="刷新音频设备">↻</button>
+          </div>
+          <div class="default-input-row" id="default-input-row">
+            <span>系统默认输入：<b id="default-input-name">检测中…</b></span>
+            <button class="text-button" id="set-default-audio">设为系统默认</button>
+          </div>
+          <div class="meter-block">
+            <div class="meter-labels"><span>−60</span><span>−36</span><span>−18</span><span>0 dB</span></div>
+            <div class="meter-track"><i id="audio-meter"></i><b id="audio-peak"></b></div>
+            <div class="meter-readout"><strong id="level-value">−90.0</strong><span>dBFS</span><time id="record-duration">00:00.0</time></div>
+          </div>
+          <div class="audio-actions">
+            <button class="button record" id="record-button"><i></i><span>开始录音</span></button>
+            <p>录音会明确指定 DualSense USB 输入，不使用系统默认麦克风。</p>
+          </div>
+          <div class="recording-list" id="recording-list">
+            <p class="empty-state">还没有测试录音</p>
+          </div>
+        </article>
+
+        <article class="stats-panel dark-panel">
+          <div class="panel-heading split-heading">
+            <div>
+              <p class="eyebrow">V0 USAGE SIGNAL</p>
+              <h2>动作计数</h2>
+            </div>
+            <span class="revision">2—7 DAYS</span>
+          </div>
+          <div class="stats-bars" id="stats-bars"></div>
+          <p class="stats-note">每次实体按键按下都会写入本地 <code>data/events.jsonl</code>，用于决定最终需要 3、4 还是 5 个按键。</p>
+        </article>
+
+        <article class="codex-panel paper-panel">
+          <div class="panel-heading split-heading">
+            <div>
+              <p class="eyebrow">READ-ONLY PROBE</p>
+              <h2>Codex 连通性</h2>
+            </div>
+            <span class="revision" id="codex-version">NOT FOUND</span>
+          </div>
+          <label class="field">
+            <span>工作目录</span>
+            <input id="codex-cwd" type="text" spellcheck="false" />
+          </label>
+          <label class="field prompt-field">
+            <span>测试指令</span>
+            <textarea id="codex-prompt" rows="3">只回复 CODEX_LINK_OK，不要执行任何操作。</textarea>
+          </label>
+          <div class="codex-actions">
+            <button class="button ink" id="codex-run">运行只读测试</button>
+            <small>独立、临时的 <code>codex exec</code> 会话</small>
+          </div>
+          <pre id="codex-output">等待测试…</pre>
+        </article>
+
+        <article class="event-panel paper-panel">
+          <div class="panel-heading split-heading">
+            <div>
+              <p class="eyebrow">EVENT STREAM</p>
+              <h2>实时日志</h2>
+            </div>
+            <button class="text-button" id="clear-events">清空</button>
+          </div>
+          <ol class="event-list" id="event-list"></ol>
+        </article>
+      </section>
+
+      <footer>
+        <span>DUALSENSE VIBE CONTROLLER</span>
+        <span>USB V0 / LOCAL ONLY</span>
+        <span id="service-clock">—</span>
+      </footer>
+    </main>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

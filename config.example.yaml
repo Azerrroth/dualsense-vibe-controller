@@ -1,0 +1,78 @@
+controller:
+  vendor_id: 1356
+  product_id: 3302
+  transport: usb
+  trigger_threshold: 96
+  trigger_hysteresis: 12
+  control_enabled: false
+  microphone:
+    mute_on_connect: true
+    l2_push_to_talk: true
+  touchpad:
+    mode: mouse
+    sensitivity: 0.75
+    acceleration: 0.015
+    scroll_sensitivity: 0.12
+    scroll_deadzone: 1.5
+    two_finger_scroll: true
+    scroll_axis_lock: true
+    scroll_inertia: true
+    scroll_inertia_decay: 0.88
+    natural_scroll: true
+    tap_to_click: true
+    two_finger_right_click: true
+    tap_max_duration_ms: 280
+    tap_max_distance: 90
+  mappings:
+    l2:
+      label: PTT
+      shortcut: fn
+      behavior: hold
+    dpad_up:
+      label: Undo
+      shortcut: cmd+z
+      behavior: tap
+    dpad_right:
+      label: Send
+      shortcut: enter
+      behavior: tap
+    dpad_down:
+      label: Newline
+      shortcut: shift+enter
+      behavior: tap
+    dpad_left:
+      label: Delete
+      shortcut: delete
+      behavior: tap
+    cross:
+      label: Send
+      shortcut: enter
+      behavior: tap
+    circle:
+      label: Cancel
+      shortcut: escape
+      behavior: tap
+    square:
+      label: Navigate
+      shortcut: tab
+      behavior: tap
+    r1:
+      label: Accept
+      shortcut: cmd+enter
+      behavior: tap
+    l1:
+      label: Undo
+      shortcut: cmd+z
+      behavior: tap
+    triangle:
+      label: Newline
+      shortcut: shift+enter
+      behavior: tap
+audio:
+  device_name: DualSense Wireless Controller
+  sample_rate: 16000
+  channels: 1
+codex:
+  command: codex
+  cwd: "~"
+  sandbox: read-only
