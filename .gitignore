@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+.runtime/
+.playwright-cli/
+config.yaml
+data/events.jsonl
+data/recordings/*.wav
+output/
