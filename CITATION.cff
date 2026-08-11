@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If this software helps your work, please cite it using this metadata."
+title: "DS5 Vibe Controller for macOS"
+type: software
+authors:
+  - family-names: Li
+    given-names: Haozhe
+version: 0.3.0
+date-released: 2026-08-11
+license: MIT
+keywords:
+  - DualSense
+  - macOS
+  - voice input
+  - accessibility
+  - human-computer interaction
