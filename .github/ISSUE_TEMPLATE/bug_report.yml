@@ -1,0 +1,80 @@
+name: Bug report
+description: Report a reproducible failure in an already supported workflow
+title: "[Bug]: "
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before filing, run `./ds5 doctor` and review `docs/TROUBLESHOOTING.md`.
+        Remove usernames, absolute paths, device serial numbers, HID paths and recordings.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Installation or service lifecycle
+        - macOS permissions
+        - USB HID or buttons
+        - Built-in microphone or mute LED
+        - Touchpad or scrolling
+        - Dashboard or configuration
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Project version
+      description: Output of `./ds5 version`
+      placeholder: 0.3.0
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Mac and controller
+      description: macOS version, architecture, controller model and USB/Bluetooth
+      placeholder: macOS 15.x, arm64, standard Sony DualSense, USB
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Run ...
+        2. Press ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Redacted doctor output
+      description: Prefer `./ds5 doctor --json`; remove personal data before pasting.
+      render: json
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I reproduced this with the latest release.
+          required: true
+        - label: I removed recordings, serial numbers, HID paths and personal absolute paths.
+          required: true
