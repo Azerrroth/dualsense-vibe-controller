@@ -80,6 +80,20 @@ MODIFIER_CODES = {
     "control": 59,
 }
 
+MODIFIER_FLAGS = {
+    55: 1 << 20,  # kCGEventFlagMaskCommand
+    56: 1 << 17,  # kCGEventFlagMaskShift
+    57: 1 << 16,  # kCGEventFlagMaskAlphaShift
+    58: 1 << 19,  # kCGEventFlagMaskAlternate
+    59: 1 << 18,  # kCGEventFlagMaskControl
+}
+
+# Give the foreground application one run-loop turn to observe the modifier
+# before the primary key. This avoids Shift+Enter becoming a bare Enter in
+# latency-sensitive editors and input methods.
+MODIFIER_SETTLE_SECONDS = 0.030
+MODIFIER_RELEASE_SECONDS = 0.015
+
 
 @dataclass(frozen=True)
 class Shortcut:
@@ -124,6 +138,9 @@ class MacKeyboard:
         self._cg.CGEventCreateKeyboardEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_bool]
         self._cg.CGEventCreateKeyboardEvent.restype = ctypes.c_void_p
         self._cg.CGEventPost.argtypes = [ctypes.c_uint32, ctypes.c_void_p]
+        self._cg.CGEventGetFlags.argtypes = [ctypes.c_void_p]
+        self._cg.CGEventGetFlags.restype = ctypes.c_uint64
+        self._cg.CGEventSetFlags.argtypes = [ctypes.c_void_p, ctypes.c_uint64]
         self._cf.CFRelease.argtypes = [ctypes.c_void_p]
         if hasattr(self._cg, "CGPreflightPostEventAccess"):
             self._cg.CGPreflightPostEventAccess.restype = ctypes.c_bool
@@ -146,39 +163,75 @@ class MacKeyboard:
         fn = getattr(self._cg, "CGRequestPostEventAccess", None)
         return bool(fn()) if fn else self.has_access()
 
-    def _post(self, keycode: int, is_down: bool) -> None:
+    def _post(self, keycode: int, is_down: bool, flags: int | None = None) -> None:
         if not self._cg or not self._cf:
             raise RuntimeError("CoreGraphics keyboard events are unavailable")
         event = self._cg.CGEventCreateKeyboardEvent(None, keycode, is_down)
         if not event:
             raise RuntimeError("failed to create keyboard event")
         try:
+            if flags is not None:
+                # Preserve flags synthesized by macOS itself (notably
+                # kCGEventFlagMaskSecondaryFn while L2 holds Fn) and add only
+                # the explicit modifiers required by this shortcut.
+                native_flags = int(self._cg.CGEventGetFlags(event))
+                self._cg.CGEventSetFlags(event, native_flags | flags)
             self._cg.CGEventPost(0, event)
         finally:
             self._cf.CFRelease(event)
 
+    @staticmethod
+    def _modifier_flags(shortcut: Shortcut) -> int:
+        flags = 0
+        for modifier in shortcut.modifiers:
+            flags |= MODIFIER_FLAGS[modifier]
+        return flags
+
+    def _key_down_locked(self, value: str, shortcut: Shortcut) -> bool:
+        if value in self._held:
+            return False
+        flags = 0
+        for modifier in shortcut.modifiers:
+            flags |= MODIFIER_FLAGS[modifier]
+            # Let CGEventCreateKeyboardEvent describe the modifier transition.
+            # Overwriting these flags breaks special modifiers such as Fn.
+            self._post(modifier, True)
+            time.sleep(MODIFIER_SETTLE_SECONDS)
+        self._post(shortcut.key, True, flags if shortcut.modifiers else None)
+        self._held.add(value)
+        return True
+
+    def _key_up_locked(self, value: str, shortcut: Shortcut) -> None:
+        flags = self._modifier_flags(shortcut)
+        self._post(shortcut.key, False, flags if shortcut.modifiers else None)
+        if shortcut.modifiers:
+            time.sleep(MODIFIER_RELEASE_SECONDS)
+        for index, modifier in enumerate(reversed(shortcut.modifiers)):
+            flags &= ~MODIFIER_FLAGS[modifier]
+            self._post(modifier, False)
+            if index + 1 < len(shortcut.modifiers):
+                time.sleep(MODIFIER_RELEASE_SECONDS)
+        self._held.discard(value)
+
     def key_down(self, value: str) -> None:
         shortcut = parse_shortcut(value)
         with self._lock:
-            if value in self._held:
-                return
-            for modifier in shortcut.modifiers:
-                self._post(modifier, True)
-            self._post(shortcut.key, True)
-            self._held.add(value)
+            self._key_down_locked(value, shortcut)
 
     def key_up(self, value: str) -> None:
         shortcut = parse_shortcut(value)
         with self._lock:
-            self._post(shortcut.key, False)
-            for modifier in reversed(shortcut.modifiers):
-                self._post(modifier, False)
-            self._held.discard(value)
+            self._key_up_locked(value, shortcut)
 
     def tap(self, value: str, duration: float = 0.035) -> None:
-        self.key_down(value)
-        time.sleep(duration)
-        self.key_up(value)
+        shortcut = parse_shortcut(value)
+        # Serialize the complete chord so two controller actions cannot
+        # interleave their modifier/key press and release sequences.
+        with self._lock:
+            if not self._key_down_locked(value, shortcut):
+                return
+            time.sleep(duration)
+            self._key_up_locked(value, shortcut)
 
     def release_all(self) -> None:
         with self._lock:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -13,7 +14,12 @@ from vibe_controller.controller import (
     parse_usb_report,
 )
 from vibe_controller.events import EventBus
-from vibe_controller.keyboard import parse_shortcut
+from vibe_controller.keyboard import (
+    MODIFIER_RELEASE_SECONDS,
+    MODIFIER_SETTLE_SECONDS,
+    MacKeyboard,
+    parse_shortcut,
+)
 from vibe_controller.mouse import TouchpadMouseInterpreter
 
 
@@ -264,6 +270,89 @@ class KeyboardTests(unittest.TestCase):
         shortcut = parse_shortcut("shift+enter")
         self.assertEqual(shortcut.modifiers, (56,))
         self.assertEqual(shortcut.key, 36)
+
+    def test_shift_enter_posts_modifier_before_key_with_settle_delay(self) -> None:
+        keyboard = MacKeyboard.__new__(MacKeyboard)
+        keyboard._lock = threading.Lock()
+        keyboard._held = set()
+        posted = []
+        keyboard._post = lambda keycode, is_down, flags=None: posted.append((keycode, is_down, flags))
+
+        with patch("vibe_controller.keyboard.time.sleep") as sleep:
+            keyboard.tap("shift+enter")
+
+        shift = 1 << 17
+        self.assertEqual(
+            posted,
+            [
+                (56, True, None),
+                (36, True, shift),
+                (36, False, shift),
+                (56, False, None),
+            ],
+        )
+        self.assertEqual(
+            [call.args[0] for call in sleep.call_args_list],
+            [MODIFIER_SETTLE_SECONDS, 0.035, MODIFIER_RELEASE_SECONDS],
+        )
+
+    def test_command_z_carries_command_flag_for_the_complete_key_press(self) -> None:
+        keyboard = MacKeyboard.__new__(MacKeyboard)
+        keyboard._lock = threading.Lock()
+        keyboard._held = set()
+        posted = []
+        keyboard._post = lambda keycode, is_down, flags=None: posted.append((keycode, is_down, flags))
+
+        with patch("vibe_controller.keyboard.time.sleep"):
+            keyboard.tap("cmd+z")
+
+        command = 1 << 20
+        self.assertEqual(
+            posted,
+            [
+                (55, True, None),
+                (6, True, command),
+                (6, False, command),
+                (55, False, None),
+            ],
+        )
+
+    def test_fn_hold_does_not_overwrite_native_event_flags(self) -> None:
+        keyboard = MacKeyboard.__new__(MacKeyboard)
+        keyboard._lock = threading.Lock()
+        keyboard._held = set()
+        posted = []
+        keyboard._post = lambda keycode, is_down, flags=None: posted.append((keycode, is_down, flags))
+
+        keyboard.key_down("fn")
+        keyboard.key_up("fn")
+
+        self.assertEqual(posted, [(63, True, None), (63, False, None)])
+
+    def test_command_shift_chord_releases_key_then_modifiers_in_reverse(self) -> None:
+        keyboard = MacKeyboard.__new__(MacKeyboard)
+        keyboard._lock = threading.Lock()
+        keyboard._held = set()
+        posted = []
+        keyboard._post = lambda keycode, is_down, flags=None: posted.append((keycode, is_down, flags))
+
+        with patch("vibe_controller.keyboard.time.sleep"):
+            keyboard.tap("cmd+shift+p")
+
+        command = 1 << 20
+        shift = 1 << 17
+        both = command | shift
+        self.assertEqual(
+            posted,
+            [
+                (55, True, None),
+                (56, True, None),
+                (35, True, both),
+                (35, False, both),
+                (56, False, None),
+                (55, False, None),
+            ],
+        )
 
 
 class MicrophoneOutputTests(unittest.TestCase):
