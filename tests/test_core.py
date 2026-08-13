@@ -3,9 +3,15 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from vibe_controller.config import ConfigStore
-from vibe_controller.controller import DualSenseController, build_microphone_output_report, parse_usb_report
+from vibe_controller.controller import (
+    HID_IO_ERRORS,
+    DualSenseController,
+    build_microphone_output_report,
+    parse_usb_report,
+)
 from vibe_controller.events import EventBus
 from vibe_controller.keyboard import parse_shortcut
 from vibe_controller.mouse import TouchpadMouseInterpreter
@@ -80,6 +86,86 @@ class ControllerReportTests(unittest.TestCase):
         self.assertEqual(touch["active_count"], 1)
         self.assertEqual(touch["touches"][0]["id"], 5)
         self.assertEqual((touch["touches"][0]["x"], touch["touches"][0]["y"]), (x, y))
+
+
+class ControllerHotplugTests(unittest.TestCase):
+    class ImmediateStop:
+        def __init__(self) -> None:
+            self.stopped = False
+
+        def is_set(self) -> bool:
+            return self.stopped
+
+        def set(self) -> None:
+            self.stopped = True
+
+        def wait(self, _timeout: float) -> bool:
+            return self.stopped
+
+    class NoopOutput:
+        def release_all(self) -> None:
+            pass
+
+    class FakeDevice:
+        def __init__(self, read) -> None:
+            self.read_result = read
+            self.opened = False
+            self.closed = False
+
+        def open_path(self, _path: bytes) -> None:
+            self.opened = True
+
+        def set_nonblocking(self, _value: int) -> None:
+            pass
+
+        def write(self, report: bytes) -> int:
+            return len(report)
+
+        def read(self, _size: int, _timeout: int):
+            if isinstance(self.read_result, BaseException):
+                raise self.read_result
+            return self.read_result()
+
+        def close(self) -> None:
+            self.closed = True
+
+    def test_oserror_from_usb_unplug_is_a_supported_hid_error(self) -> None:
+        self.assertTrue(any(issubclass(OSError, error_type) for error_type in HID_IO_ERRORS))
+
+    def test_usb_read_error_reopens_device_instead_of_killing_worker(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            events = EventBus()
+            output = self.NoopOutput()
+            controller = DualSenseController(
+                ConfigStore(Path(directory) / "config.yaml"),
+                events,
+                output,
+                output,
+                object(),
+            )
+            stop = self.ImmediateStop()
+            controller._stop = stop
+            device_info = {
+                "path": b"fake-usb-path",
+                "bus_type": 1,
+                "product_string": "DualSense Wireless Controller",
+            }
+            controller._find_device = lambda: device_info
+            unplugged = self.FakeDevice(OSError("read error"))
+
+            def stop_after_reconnect():
+                stop.set()
+                return []
+
+            reconnected = self.FakeDevice(stop_after_reconnect)
+            with patch("vibe_controller.controller.hid.device", side_effect=[unplugged, reconnected]) as factory:
+                controller._run()
+
+            self.assertEqual(factory.call_count, 2)
+            self.assertTrue(unplugged.closed)
+            self.assertTrue(reconnected.opened)
+            warnings = [event for event in events.history() if event["type"] == "warning"]
+            self.assertEqual(warnings[-1]["payload"]["message"], "read error")
 
 
 class TouchpadMouseTests(unittest.TestCase):

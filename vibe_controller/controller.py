@@ -52,6 +52,27 @@ TOUCHPAD_HEIGHT = 1080
 DUALSENSE_USB_OUTPUT_REPORT_SIZE = 63
 
 
+def _hid_io_error_types() -> tuple[type[BaseException], ...]:
+    """Return the I/O exceptions exposed by the installed hid binding.
+
+    The ``hidapi`` PyPI binding raises ``OSError`` for a macOS USB unplug and
+    does not expose ``HIDException``. Some alternative bindings do expose a
+    custom exception, so include it only when it actually exists.
+    """
+    error_types: list[type[BaseException]] = [OSError]
+    hid_exception = getattr(hid, "HIDException", None)
+    if (
+        isinstance(hid_exception, type)
+        and issubclass(hid_exception, BaseException)
+        and hid_exception not in error_types
+    ):
+        error_types.append(hid_exception)
+    return tuple(error_types)
+
+
+HID_IO_ERRORS = _hid_io_error_types()
+
+
 def build_microphone_output_report(muted: bool) -> bytes:
     """Build the minimal Sony DualSense USB report for mic power + mute LED."""
     report = bytearray(DUALSENSE_USB_OUTPUT_REPORT_SIZE)
@@ -321,7 +342,7 @@ class DualSenseController:
                     if now - self._last_state_publish >= 1 / 30:
                         self._last_state_publish = now
                         self.events.publish("controller", self.snapshot())
-            except (OSError, IOError, hid.HIDException) as exc:
+            except HID_IO_ERRORS as exc:
                 self.events.publish("warning", {"source": "controller", "message": str(exc)})
             finally:
                 try:
