@@ -1,2 +1,2 @@
-hidapi>=0.14,<1
+hidapi>=0.16.0,<1
 PyYAML>=6,<7
